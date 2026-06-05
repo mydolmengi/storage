@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세이브 테스트</title>
+</head>
+<body>
+
+<h1>세이브 테스트</h1>
+
+<h2>레벨: <span id="level">1</span></h2>
+
+<button onclick="levelUp()">레벨 +1</button>
+<button onclick="saveFile()">파일 저장</button>
+
+<br><br>
+
+<input type="file" id="loadFile">
+
+<script>
+let player = {
+    level: 1
+};
+
+// 저장 데이터 불러오기
+function loadGame() {
+    const save = localStorage.getItem("saveData");
+
+    if (save) {
+        player = JSON.parse(save);
+    }
+
+    updateUI();
+}
+
+// localStorage 저장
+function saveGame() {
+    localStorage.setItem(
+        "saveData",
+        JSON.stringify(player)
+    );
+}
+
+// 화면 업데이트
+function updateUI() {
+    document.getElementById("level").textContent =
+        player.level;
+}
+
+// 레벨업
+function levelUp() {
+    player.level++;
+    updateUI();
+    saveGame();
+}
+
+// 파일 저장
+function saveFile() {
+    const data = JSON.stringify(player);
+
+    const blob = new Blob(
+        [data],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "save.json";
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+// 파일 불러오기
+document
+.getElementById("loadFile")
+.addEventListener("change", function(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        player = JSON.parse(e.target.result);
+
+        saveGame();
+        updateUI();
+
+        alert("불러오기 완료!");
+    };
+
+    reader.readAsText(file);
+});
+
+// 시작 시 저장 데이터 읽기
+loadGame();
+</script>
+
+</body>
+</html>
